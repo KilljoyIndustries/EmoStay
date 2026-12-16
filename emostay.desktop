@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=EmoStay
+Comment=Pick emoji without closing the palette
+Exec=/usr/share/emostay/emostay.py
+Icon=face-smile
+Terminal=false
+Categories=Utility;GTK;
+Keywords=emoji;picker;smiley;clipboard;
+StartupNotify=false

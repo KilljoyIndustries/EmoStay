@@ -2,38 +2,49 @@
 
 **It stays open. That's the feature.**
 
-Pin EmoStay beside your chat, pick an emoji and keep typing. The picker stays where you left it, ready for the next one.
+Pin the emoji picker beside your chat. Pick an emoji, keep typing, then pick another. EmoStay stays where you put it, even when you switch workspaces on Linux Mint Cinnamon.
 
-![Three emojis added to one message while EmoStay stays open](demo.gif)
+![EmoStay adds three emoji to one message without closing the picker](demo.gif)
 
-## Get started
+[Download for Linux Mint](https://github.com/KilljoyIndustries/EmoStay/releases/latest) · [Release notes](CHANGELOG.md) · [Report a problem](https://github.com/KilljoyIndustries/EmoStay/issues)
 
-Download the .deb from [Releases](https://github.com/KilljoyIndustries/EmoStay/releases) when available, double-click it in Mint and choose Install. Alternatively run `sh install.sh`
-from this source folder for a per-user installation. Choose one method.
-Launch EmoStay from the Mint menu. No accounts, ads, subscriptions or telemetry. EmoStay runs offline.
+## Install on Linux Mint
 
-Click a text field first, then pick an emoji. On X11 the clipboard button
-enables automatic Ctrl+V into the previous normal window. Picking an emoji
-replaces the clipboard. Disable automatic paste when using terminals or other
-apps with different paste shortcuts. On Wayland use Ctrl+V manually. Window
-placement and pinning depend on compositor support.
+1. Open **Download for Linux Mint** above and select `emostay_1.0.0_all.deb` under **Assets**.
+2. Double-click the downloaded file and choose **Install**.
+3. Open **EmoStay** from the Mint menu. Click a text field in your chat, then choose an emoji.
 
-- Drag the title to move. Drag the bottom-right corner to resize.
-- The pin starts enabled at every launch.
-- Right-click to add or remove favorites. Use the star and clock for saved and recent picks.
-- Search by English name or common alias. Enter picks the first result.
-- Scroll continuously through each category or search result list. The X closes the app.
+The package includes the desktop launcher and declares its dependencies so Mint can install them for you. To check the download, put `SHA256SUMS` and the installer in the same folder and run `sha256sum -c SHA256SUMS` there.
 
-Settings and history stay in `~/.config/emostay/settings.json`.
-To uninstall a per-user install, remove ~/.local/share/applications/emostay.desktop
-and ~/.local/share/emostay. For a package install use Mint's package manager.
+## Pick, paste, repeat
 
-## Development
+| Action | How |
+| --- | --- |
+| Search 3,781 emoji | Type a name or alias like `lol`. Press Enter to pick the first result. |
+| Save a favorite | Right-click an emoji. Right-click it again to remove it. |
+| Find a recent pick | Open the clock tab. The star tab holds your favorites. |
+| Browse a category | Scroll through the whole list in one window. |
+| Move or resize | Drag the title or the bottom-right corner. EmoStay remembers its size and position. |
+| Keep the picker on top | Use the pin. It starts enabled at each launch. |
 
-Run `/usr/bin/python3 emostay.py` using system Python 3 with python3-gi, gir1.2-gtk-3.0,
-fonts-noto-color-emoji and libxtst6. Run `sh package.sh` to build a Debian package.
-To refresh emoji.json, pipe https://unicode.org/Public/emoji/16.0/emoji-test.txt
-through python3 catalog.py. Glyph rendering depends on the installed font.
-Code is MIT licensed. Unicode data is covered by UNICODE-LICENSE.txt.
+**Every pick replaces your clipboard.** On X11, automatic paste sends Ctrl+V to the target window. If you close that window, the emoji is still available to paste yourself. Toggle the clipboard button to switch to copy only, especially in terminals and apps with different shortcuts.
 
-A [Killjoy Industries](https://github.com/KilljoyIndustries) project.
+The release was tested on Linux Mint 22.3 Cinnamon with X11. On Wayland, use manual paste. Window placement and pinning depend on your desktop. Some newer emoji need an updated font.
+
+## Privacy and removal
+
+EmoStay works offline. No account, ads, subscriptions or telemetry. It keeps your settings, favorites and 35 most recent picks in `~/.config/emostay/settings.json`. Close the app before deleting that file to reset your preferences.
+
+Remove the package through Mint's package manager. If you used the per-user installer below, remove `~/.local/share/applications/emostay.desktop` and `~/.local/share/emostay/` instead.
+
+## Run from source
+
+Use system Python 3 with `python3-gi`, `gir1.2-gtk-3.0`, `fonts-noto-color-emoji`, `libx11-6` and `libxtst6`. From the source directory, run `/usr/bin/python3 emostay.py`. For a per-user menu entry, run `sh install.sh`. Choose one installation method to avoid a local launcher overriding a newer package.
+
+Build a Debian package with `sh package.sh`. Run the isolated GUI checks with `sh tests/run.sh`. They require Xvfb, xauth, Metacity, wmctrl and xwininfo. The tests use a temporary display, clipboard and settings directory.
+
+To rebuild the catalog, pass [Unicode Emoji 16.0 test data](https://unicode.org/Public/emoji/16.0/emoji-test.txt) to `python3 catalog.py` on standard input and save its output as `emoji.json`.
+
+The code uses the [MIT license](LICENSE). The catalog uses the [Unicode License](UNICODE-LICENSE.txt).
+
+A [Killjoy Industries](https://github.com/KilljoyIndustries) project. 😐

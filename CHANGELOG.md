@@ -1,7 +1,11 @@
 # EmoStay 1.0.0
 
-The first Linux Mint release keeps the picker open between clicks. Search 3,781 emoji, scroll through a category, or right-click your favorites. The window remembers its size and position.
+The first release lets you pick several emoji in one conversation while the palette stays open. Search 3,781 emoji, scroll through categories and keep favorites a right-click away.
 
-Tested on Linux Mint 22.3 with X11. Automatic insertion uses Ctrl+V and replaces your clipboard. Use manual paste on Wayland. Some newer emoji may need a newer font.
+- Pin the picker across workspaces and restore its size and position on launch.
+- Catch X11 window errors when a target disappears. Recheck the active window and clipboard before sending Ctrl+V.
+- Switch to copy only for manual paste. Every pick replaces the clipboard.
 
-Choose the .deb for a system installation or run `sh install.sh` for a single user. Use only one installation method.
+Tested on Linux Mint 22.3 Cinnamon with X11. Automatic paste is X11 only. Wayland users can paste manually. Font and desktop support vary.
+
+Choose the Debian package or the per-user installer. If you tested the earlier private build with the same version number, reinstall the updated package or rerun the per-user installer.

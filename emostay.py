@@ -121,7 +121,7 @@ class Palette(Gtk.ApplicationWindow):
         self.auto = control(top,"edit-paste-symbolic","Paste automatically (X11)",self.toggle_mode,True)
         self.auto.set_active(bool(self.paste and self.s.get("auto",True)))
         self.auto.set_sensitive(bool(self.paste))
-        self.pin = control(top,"view-pin-symbolic","Keep on top",lambda b:self.set_keep_above(b.get_active()),True)
+        self.pin = control(top,"view-pin-symbolic","Keep on top",self.set_pinned,True)
         self.pin.set_active(True)
         control(top,"window-close-symbolic","Quit EmoStay",lambda b:self.close())
         self.search = Gtk.SearchEntry(placeholder_text="Search emoji")
@@ -159,10 +159,37 @@ class Palette(Gtk.ApplicationWindow):
         self.connect("configure-event",self.changed)
         self.connect("delete-event",lambda *_:self.save())
         self.show_all()
+        self.set_pinned(self.pin)
+
+    def set_pinned(self,button):
+        pinned = button.get_active()
+        self.set_keep_above(pinned)
+        if pinned:
+            self.stick()
+        else:
+            self.unstick()
+
+    def x_request(self,fn):
+        # Foreign windows may disappear between an X11 lookup and its reply.
+        display = self.get_display()
+        display.error_trap_push()
+        try:
+            value = fn()
+        finally:
+            error = display.error_trap_pop()
+        return None if error else value
+
+    def read_active(self):
+        win = self.screen.get_active_window()
+        if not win or win.is_destroyed():
+            return None
+        if win == self.get_window() or win.get_type_hint()==Gdk.WindowTypeHint.NORMAL:
+            return win
+        return None
 
     def track(self,screen,*args):
-        win = screen.get_active_window()
-        if win and win != self.get_window() and win.get_type_hint()==Gdk.WindowTypeHint.NORMAL:
+        win = self.x_request(self.read_active)
+        if win != self.get_window():
             self.target = win
         return True
 
@@ -271,19 +298,27 @@ class Palette(Gtk.ApplicationWindow):
         cb.set_text(e,-1)
         self.recent = [e]+[v for v in self.recent if v!=e][:34]
         self.save()
+        if self.auto.get_active():
+            self.track(self.screen)
         target = self.target
-        if self.auto.get_active() and target and not target.is_destroyed():
-            target.focus(Gtk.get_current_event_time())
+        if (self.auto.get_active() and target and not target.is_destroyed()
+                and self.x_request(lambda: self.focus_target(target))):
             GLib.timeout_add(40,self.deliver,target,self.serial,0,e)
         else:
             self.status("Copied · Ctrl+V to paste")
 
+    def focus_target(self,target):
+        if not target.is_viewable():
+            return False
+        target.focus(Gtk.get_current_event_time())
+        return True
+
     def deliver(self,target,serial,attempt,e):
         if serial!=self.serial:
             return False
-        active = self.screen.get_active_window()
+        active = self.x_request(self.read_active)
         if active==target and not target.is_destroyed():
-            if Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text()==e and self.paste.send():
+            if Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_text()==e and self.x_request(self.read_active)==target and self.paste.send():
                 self.status("Sent to active window")
                 return False
         elif attempt<6 and (not active or active==self.get_window()):
